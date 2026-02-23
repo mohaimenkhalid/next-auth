@@ -1,10 +1,10 @@
-import NextAuth from "next-auth"
-import Google from "next-auth/providers/google"
-import Credentials from "next-auth/providers/credentials"
-import { MongoDBAdapter } from "@auth/mongodb-adapter"
+import { connectToMongo } from "@/libs/mongo";
 import mongoClientPromise from "@/libs/mongoClientPromise";
-import {userModel} from "@/models/user-model";
-import {connectToMongo} from "@/libs/mongo";
+import { userModel } from "@/models/user-model";
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 export const { handlers, signIn, signOut, auth } = NextAuth({
     adapter: MongoDBAdapter(mongoClientPromise),
     session: {
@@ -24,13 +24,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 if (credentials === null) return null;
                 await connectToMongo()
                 try {
-                    const user = await userModel.findOne({email: credentials.email});
+                    const user = await userModel.findOne({email: credentials.email}).lean();
                     if (!user) throw new Error("User not found");
                     const isMatchPassword = user.password === credentials.password;
                     if (!isMatchPassword) throw new Error("User or Password is incorrect");
                     return user;
                 } catch (error) {
-                    throw new Error(error);
+                    throw new Error(error.message);
                 }
             }
         })

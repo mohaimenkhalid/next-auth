@@ -1,20 +1,25 @@
 'use client'
 
-import {login} from '@/actions/auth'
-import {useRouter} from "next/navigation";
+import { login } from '@/actions/auth';
+import { useRouter } from "next/navigation";
+import { useState } from 'react';
+
 const LoginForm = () => {
     const router = useRouter();
+    const [error, setError] = useState(null);
+
     async function onSubmit(event) {
         event.preventDefault();
+        setError(null);
         const fromData = new FormData(event.currentTarget);
-        const response = await login(fromData)
-        console.log(response)
-        if(!!response.error) {
-            console.log(response.error)
+        const response = await login(fromData);
+        if (response?.error) {
+            setError(response.error);
         } else {
-            router.push("/")
+            router.push("/");
         }
     }
+
     return (
         <form
             onSubmit={onSubmit}
@@ -29,6 +34,7 @@ const LoginForm = () => {
                     Password
                     <input name="password" type="password" className="border border-1" />
                 </label>
+                {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
                 <button className="mt-3 bg-blue-500 text-white px-2 py-1 rounded-full cursor-pointer">Sign In</button>
             </div>
         </form>
